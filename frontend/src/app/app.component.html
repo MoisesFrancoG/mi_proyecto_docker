@@ -1,0 +1,134 @@
+<div class="container">
+  <h1>{{ title }}</h1>
+  <p class="subtitle">Proyecto de {{ name }}</p>
+  <hr />
+
+  <!-- Mensaje de notificación -->
+  <div
+    *ngIf="mensaje"
+    class="mensaje"
+    [class.mensaje-exito]="mensaje.includes('exitosamente')"
+    [class.mensaje-error]="!mensaje.includes('exitosamente')"
+  >
+    {{ mensaje }}
+  </div>
+
+  <!-- Formulario de Usuario -->
+  <div class="formulario-card">
+    <h2>{{ modoEdicion ? "Editar Usuario" : "Crear Nuevo Usuario" }}</h2>
+    <form (ngSubmit)="guardarUsuario()" #usuarioForm="ngForm">
+      <div class="form-group">
+        <label for="nombre">Nombre *</label>
+        <input
+          type="text"
+          id="nombre"
+          [(ngModel)]="usuarioActual.nombre"
+          name="nombre"
+          required
+          placeholder="Ingrese el nombre completo"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input
+          type="email"
+          id="email"
+          [(ngModel)]="usuarioActual.email"
+          name="email"
+          required
+          placeholder="ejemplo@correo.com"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="edad">Edad</label>
+        <input
+          type="number"
+          id="edad"
+          [(ngModel)]="usuarioActual.edad"
+          name="edad"
+          placeholder="Ingrese la edad (opcional)"
+          class="form-control"
+          min="1"
+          max="150"
+        />
+      </div>
+
+      <div class="button-group">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="loading || !usuarioForm.valid"
+        >
+          {{ modoEdicion ? "Actualizar" : "Crear" }} Usuario
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancelarEdicion()"
+          *ngIf="modoEdicion"
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabla de Usuarios -->
+  <div class="tabla-card">
+    <h2>Lista de Usuarios</h2>
+
+    <div *ngIf="loading" class="loading">Cargando...</div>
+
+    <div *ngIf="!loading && usuarios.length === 0" class="sin-datos">
+      No hay usuarios registrados. ¡Crea el primero!
+    </div>
+
+    <table *ngIf="!loading && usuarios.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Edad</th>
+          <th>Fecha de Creación</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let usuario of usuarios">
+          <td>{{ usuario.id }}</td>
+          <td>{{ usuario.nombre }}</td>
+          <td>{{ usuario.email }}</td>
+          <td>{{ usuario.edad || "-" }}</td>
+          <td>
+            {{
+              usuario.created_at
+                ? (usuario.created_at | date : "dd/MM/yyyy HH:mm")
+                : "-"
+            }}
+          </td>
+          <td class="acciones">
+            <button
+              class="btn btn-edit"
+              (click)="editarUsuario(usuario)"
+              [disabled]="loading"
+            >
+              ✏️ Editar
+            </button>
+            <button
+              class="btn btn-delete"
+              (click)="eliminarUsuario(usuario.id!)"
+              [disabled]="loading"
+            >
+              🗑️ Eliminar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
