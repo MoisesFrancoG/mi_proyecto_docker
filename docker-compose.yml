@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # --- 1. Servicio Backend (API) ---
+  api-franco:
+    build: ./backend
+    container_name: api-container-franco
+    ports:
+      - "5000:5000"
+    networks:
+      - microservicios-net
+    env_file:
+      - ./database.env # <--- ¡AQUÍ! Lee las variables del archivo
+    environment:
+      # Dejamos solo la variable que NO es un secreto
+      # y es específica de la red de Docker.
+      - DB_HOST=db-postgres-moises 
+    depends_on:
+      - db-postgres-moises
+
+  # --- 2. Servicio Frontend (Angular) ---
+  frontend-moises:
+    build: ./frontend
+    container_name: frontend-container-moises
+    ports:
+      - "3000:3000"
+    networks:
+      - microservicios-net
+    depends_on:
+      - api-franco
+
+  # --- 3. Servicio Base de Datos (PostgreSQL) ---
+  db-postgres-moises:
+    image: postgres:14
+    container_name: db-container-moises
+    ports:
+      - "5432:5432"
+    env_file:
+      - ./database.env # <--- ¡AQUÍ! Lee las variables del archivo
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - microservicios-net
+
+# --- Definiciones de Redes y Volúmenes ---
+networks:
+  microservicios-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    name: moises-pg-data
